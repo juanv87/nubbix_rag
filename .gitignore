@@ -1,0 +1,7 @@
+docs
+CLAUDE.md
+.atl
+.env
+.venv/
+__pycache__/
+data/chroma/
