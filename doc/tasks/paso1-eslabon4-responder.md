@@ -24,4 +24,20 @@
 
 - `extraer_citas`: assert con citas simples, agrupadas con coma y punto y coma, y repetidas.
 - "¿cuántos días de vacaciones tengo?" → 14 días, cita `hr_policies::seccion::01` (score 0.5481). JSON válido.
-- "¿cuál es la prepaga que nos dan?" → **no rechazó**: respondió la cobertura (100% / 50%) citando `hr_policies::seccion::06`. La respuesta está sostenida por el chunk, pero no responde lo que se preguntó y no usa la frase de rechazo. Pendiente: decidir si el rechazo es estricto o se permiten respuestas parciales.
+- "¿cuál es la prepaga que nos dan?" → **no rechazó**: respondió la cobertura (100% / 50%) citando `hr_policies::seccion::06`. La respuesta está sostenida por el chunk, pero no responde lo que se preguntó y no usa la frase de rechazo.
+
+## Prompt v1.1 (2026-12-26): respuestas parciales
+
+Decisión: permitir respuestas parciales. Si falta el dato puntual, la respuesta **empieza** con la frase de rechazo y después da la información relacionada con sus citas. El runner detecta el rechazo como substring (`rechazo in system_answer`).
+
+- Primer intento (solo la regla de respuesta parcial): la prepaga siguió sin rechazo. El modelo consideraba que "cobertura al 100%" respondía la pregunta.
+- Segundo intento: la regla 5 le pide identificar qué dato concreto pide la pregunta y verificar que figure escrito, con un ejemplo genérico (banco de depósito de sueldos; "banco" no aparece en el corpus, para no sesgar hacia una pregunta del golden).
+
+| Pregunta | ¿Rechazo? | Cita |
+|---|---|---|
+| ¿cuál es la prepaga que nos dan? | Sí, más la cobertura | `hr_policies::seccion::06` |
+| ¿cuántos días de vacaciones tengo? | No (14 días) | `hr_policies::seccion::01` |
+| ¿la empresa tiene estacionamiento para autos? | Sí, solo la frase | — |
+| me caso el mes que viene, ¿me dan días? | No (10 días) | `hr_policies::seccion::01` |
+
+Limitación: el modelo no siempre nombra qué dato falta (dice "la información relacionada indica…"). Son 4 preguntas a mano; la medición real es con el runner.
